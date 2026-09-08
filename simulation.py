@@ -70,7 +70,7 @@ svg = f"""
     xmlns="http://www.w3.org/2000/svg"
     width="100%"
     height="100%"
-    viewBox="-150 -500 1500 2200"
+    viewBox="-300 -775 1875 2750"
     preserveAspectRatio="xMidYMid meet"
     style="max-width:100%; max-height:100%;"
 >
