@@ -103,17 +103,17 @@ svg = f"""
 # 梁と柱の境界線をグレーで消す
 svg += f"""
 <line
-    x1="{BEAM_LEFT}"
+    x1="{BEAM_LEFT+2}"
     y1="{TOP_BEAM_TOP}"
-    x2="{BEAM_RIGHT}"
+    x2="{BEAM_RIGHT-2}"
     y2="{TOP_BEAM_TOP}"
     stroke="#eeeeee"
     stroke-width="8"
 />
 <line
-    x1="{BEAM_LEFT}"
+    x1="{BEAM_LEFT+2}"
     y1="{BOTTOM_BEAM_BOTTOM}"
-    x2="{BEAM_RIGHT}"
+    x2="{BEAM_RIGHT-2}"
     y2="{BOTTOM_BEAM_BOTTOM}"
     stroke="#eeeeee"
     stroke-width="8"
