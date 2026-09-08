@@ -97,7 +97,7 @@ svg = f"""
     "
     fill="#eeeeee"
     stroke="black"
-    stroke-width="2"
+    stroke-width="4"
 />
 """
 # 梁と柱の境界線をグレーで消す
