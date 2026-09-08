@@ -82,22 +82,16 @@ svg = f"""
 <path
     d="
         M {BEAM_LEFT} {TOP_BEAM_TOP}
-
         H {BEAM_RIGHT}
         V 0
-
         H {COLUMN_WIDTH}
         V {COLUMN_HEIGHT}
-
         H {BEAM_RIGHT}
         V {BOTTOM_BEAM_BOTTOM}
-
         H {BEAM_LEFT}
         V {COLUMN_HEIGHT}
-
         H 0
         V 0
-
         H {BEAM_LEFT}
         Z
     "
@@ -106,11 +100,7 @@ svg = f"""
     stroke-width="2"
 />
 """
-
-# ==========================================================
 # 梁と柱の境界線をグレーで消す
-# ==========================================================
-
 svg += f"""
 <line
     x1="{BEAM_LEFT}"
@@ -120,7 +110,6 @@ svg += f"""
     stroke="#eeeeee"
     stroke-width="8"
 />
-
 <line
     x1="{BEAM_LEFT}"
     y1="{BOTTOM_BEAM_BOTTOM}"
@@ -352,7 +341,7 @@ COLUMN_TOTAL_DIM_Y = -420
 svg += f"""
 <line
     x1="0"
-    y1="{COLUMN_BAR_Y_TOP}"
+    y1="0"
     x2="0"
     y2="{COLUMN_TOTAL_DIM_Y -10}"
     stroke="{DIM_COLOR}"
@@ -364,7 +353,7 @@ svg += f"""
 svg += f"""
 <line
     x1="{COLUMN_WIDTH}"
-    y1="{COLUMN_BAR_Y_TOP}"
+    y1="0"
     x2="{COLUMN_WIDTH}"
     y2="{COLUMN_TOTAL_DIM_Y - 10}"
     stroke="{DIM_COLOR}"
