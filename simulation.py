@@ -26,13 +26,7 @@ COLUMN_WIDTH = st.number_input(
     step=50
 )
 
-COLUMN_HEIGHT = st.number_input(
-    "柱せい (mm)",
-    min_value=300,
-    max_value=2000,
-    value=1200,
-    step=50
-)
+COLUMN_HEIGHT = COLUMN_WIDTH
 
 BEAM_WIDTH = st.number_input(
     "梁幅 (mm)",
@@ -43,7 +37,7 @@ BEAM_WIDTH = st.number_input(
 )
 
 COLUMN_BAR_D = st.number_input(
-    "柱筋径 (mm)",
+    "柱筋",
     min_value=10,
     max_value=51,
     value=38,
@@ -51,7 +45,7 @@ COLUMN_BAR_D = st.number_input(
 )
 
 BEAM_BAR_D = st.number_input(
-    "梁筋径 (mm)",
+    "梁筋",
     min_value=10,
     max_value=51,
     value=19,
@@ -59,7 +53,7 @@ BEAM_BAR_D = st.number_input(
 )
 
 TIE_BAR_D = st.number_input(
-    "帯筋径 (mm)",
+    "帯筋",
     min_value=10,
     max_value=25,
     value=13,
@@ -67,7 +61,7 @@ TIE_BAR_D = st.number_input(
 )
 
 STIRRUP_D = st.number_input(
-    "あばら筋径 (mm)",
+    "あばら筋",
     min_value=10,
     max_value=25,
     value=13,
