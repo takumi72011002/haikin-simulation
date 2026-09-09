@@ -54,6 +54,22 @@ BAR_DATA = {
     "D41": {"diameter": 41, "max_diameter": 47},
 }
 
+AR_DATA_M = {
+    "D10": {"diameter": 10, "max_diameter": 11},
+    "D13": {"diameter": 13, "max_diameter": 15},
+    "D16": {"diameter": 16, "max_diameter": 19},
+    "D19": {"diameter": 19, "max_diameter": 22},
+    "D22": {"diameter": 22, "max_diameter": 26},
+    "D25": {"diameter": 25, "max_diameter": 29},
+    "D29": {"diameter": 29, "max_diameter": 33},
+    "D32": {"diameter": 32, "max_diameter": 37},
+    "D35": {"diameter": 35, "max_diameter": 40},
+    "D38": {"diameter": 38, "max_diameter": 43},
+    "D41": {"diameter": 41, "max_diameter": 47},
+}
+
+
+
 st.subheader("鉄筋")
 
 # ----------------------------------------------------------
@@ -62,12 +78,12 @@ st.subheader("鉄筋")
 
 column_bar_name = st.selectbox(
     "柱筋",
-    list(BAR_DATA.keys()),
-    index=list(BAR_DATA.keys()).index("D38")
+    list(BAR_DATA_M.keys()),
+    index=list(BAR_DATA_M.keys()).index("D38")
 )
 
-COLUMN_BAR_D = BAR_DATA[column_bar_name]["diameter"]
-COLUMN_BAR_MAX_D = BAR_DATA[column_bar_name]["max_diameter"]
+COLUMN_BAR_D = BAR_DATA_M[column_bar_name]["diameter"]
+COLUMN_BAR_MAX_D = BAR_DATA_M[column_bar_name]["max_diameter"]
 
 
 # ----------------------------------------------------------
@@ -76,12 +92,12 @@ COLUMN_BAR_MAX_D = BAR_DATA[column_bar_name]["max_diameter"]
 
 beam_bar_name = st.selectbox(
     "梁筋",
-    list(BAR_DATA.keys()),
-    index=list(BAR_DATA.keys()).index("D19")
+    list(BAR_DATA_M.keys()),
+    index=list(BAR_DATA_M.keys()).index("D19")
 )
 
-BEAM_BAR_D = BAR_DATA[beam_bar_name]["diameter"]
-BEAM_BAR_MAX_D = BAR_DATA[beam_bar_name]["max_diameter"]
+BEAM_BAR_D = BAR_DATA_M[beam_bar_name]["diameter"]
+BEAM_BAR_MAX_D = BAR_DATA_M[beam_bar_name]["max_diameter"]
 
 
 # ----------------------------------------------------------
