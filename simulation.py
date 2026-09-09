@@ -40,6 +40,7 @@ BEAM_WIDTH = st.number_input(
 # ==========================================================
 # 鉄筋種類
 # ==========================================================
+#鉄筋データ
 BAR_DATA = {
     "D10": {"diameter": 10, "max_diameter": 11},
     "D13": {"diameter": 13, "max_diameter": 14},
@@ -53,7 +54,7 @@ BAR_DATA = {
     "D38": {"diameter": 38, "max_diameter": 43},
     "D41": {"diameter": 41, "max_diameter": 47},
 }
-
+#主筋鉄筋データ
 BAR_DATA_M = {
     "D10": {"diameter": 10, "max_diameter": 11},
     "D13": {"diameter": 13, "max_diameter": 15},
