@@ -36,38 +36,86 @@ BEAM_WIDTH = st.number_input(
     step=50
 )
 
-COLUMN_BAR_D = st.number_input(
+
+# ==========================================================
+# 鉄筋種類
+# ==========================================================
+
+BAR_DATA = {
+    "D10": {"diameter": 10, "max_diameter": 11},
+    "D13": {"diameter": 13, "max_diameter": 14},
+    "D16": {"diameter": 16, "max_diameter": 18},
+    "D19": {"diameter": 19, "max_diameter": 22},
+    "D22": {"diameter": 22, "max_diameter": 26},
+    "D25": {"diameter": 25, "max_diameter": 29},
+    "D29": {"diameter": 29, "max_diameter": 33},
+    "D32": {"diameter": 32, "max_diameter": 37},
+    "D35": {"diameter": 35, "max_diameter": 40},
+    "D38": {"diameter": 38, "max_diameter": 43},
+    "D41": {"diameter": 41, "max_diameter": 47},
+}
+
+
+# ==========================================================
+# 配筋条件
+# ==========================================================
+
+st.subheader("配筋条件")
+
+# ----------------------------------------------------------
+# 柱筋
+# ----------------------------------------------------------
+
+column_bar_name = st.selectbox(
     "柱筋",
-    min_value=10,
-    max_value=51,
-    value=38,
-    step=1
+    list(BAR_DATA.keys()),
+    index=list(BAR_DATA.keys()).index("D38")
 )
 
-BEAM_BAR_D = st.number_input(
+COLUMN_BAR_D = BAR_DATA[column_bar_name]["diameter"]
+COLUMN_BAR_MAX_D = BAR_DATA[column_bar_name]["max_diameter"]
+
+
+# ----------------------------------------------------------
+# 梁筋
+# ----------------------------------------------------------
+
+beam_bar_name = st.selectbox(
     "梁筋",
-    min_value=10,
-    max_value=51,
-    value=19,
-    step=1
+    list(BAR_DATA.keys()),
+    index=list(BAR_DATA.keys()).index("D19")
 )
 
-TIE_BAR_D = st.number_input(
+BEAM_BAR_D = BAR_DATA[beam_bar_name]["diameter"]
+BEAM_BAR_MAX_D = BAR_DATA[beam_bar_name]["max_diameter"]
+
+
+# ----------------------------------------------------------
+# 帯筋
+# ----------------------------------------------------------
+
+tie_bar_name = st.selectbox(
     "帯筋",
-    min_value=10,
-    max_value=25,
-    value=13,
-    step=1
+    list(BAR_DATA.keys()),
+    index=list(BAR_DATA.keys()).index("D13")
 )
 
-STIRRUP_D = st.number_input(
+TIE_BAR_D = BAR_DATA[tie_bar_name]["diameter"]
+TIE_BAR_MAX_D = BAR_DATA[tie_bar_name]["max_diameter"]
+
+
+# ----------------------------------------------------------
+# あばら筋
+# ----------------------------------------------------------
+
+stirrup_name = st.selectbox(
     "あばら筋",
-    min_value=10,
-    max_value=25,
-    value=13,
-    step=1
+    list(BAR_DATA.keys()),
+    index=list(BAR_DATA.keys()).index("D13")
 )
 
+STIRRUP_D = BAR_DATA[stirrup_name]["diameter"]
+STIRRUP_MAX_D = BAR_DATA[stirrup_name]["max_diameter"]
 
 
 
