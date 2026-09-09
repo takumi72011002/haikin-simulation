@@ -15,22 +15,94 @@ st.set_page_config(
 st.title("配筋シミュレーション")
 
 
+
+st.subheader("配筋条件")
+
+COLUMN_WIDTH = st.number_input(
+    "柱幅 (mm)",
+    min_value=300,
+    max_value=2000,
+    value=1200,
+    step=50
+)
+
+COLUMN_HEIGHT = st.number_input(
+    "柱せい (mm)",
+    min_value=300,
+    max_value=2000,
+    value=1200,
+    step=50
+)
+
+BEAM_WIDTH = st.number_input(
+    "梁幅 (mm)",
+    min_value=200,
+    max_value=2000,
+    value=750,
+    step=50
+)
+
+COLUMN_BAR_D = st.number_input(
+    "柱筋径 (mm)",
+    min_value=10,
+    max_value=51,
+    value=38,
+    step=1
+)
+
+BEAM_BAR_D = st.number_input(
+    "梁筋径 (mm)",
+    min_value=10,
+    max_value=51,
+    value=19,
+    step=1
+)
+
+TIE_BAR_D = st.number_input(
+    "帯筋径 (mm)",
+    min_value=10,
+    max_value=25,
+    value=13,
+    step=1
+)
+
+STIRRUP_D = st.number_input(
+    "あばら筋径 (mm)",
+    min_value=10,
+    max_value=25,
+    value=13,
+    step=1
+)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 # ==========================================================
 # 配筋条件
 # ------------------------------
 # 柱
 # ------------------------------
-COLUMN_WIDTH = 1200
-COLUMN_HEIGHT = 1200
-COLUMN_BAR_D = 38
-TIE_BAR_D = 13
+# COLUMN_WIDTH = 1200
+# COLUMN_HEIGHT = 1200
+# COLUMN_BAR_D = 38
+# TIE_BAR_D = 13
 COLUMN_BARS = [85,226,384,522,677,874,995,1115]
 # ------------------------------
 # 梁
 # ------------------------------
-BEAM_WIDTH = 750
-BEAM_BAR_D = 19
-STIRRUP_D = 13
+# BEAM_WIDTH = 750
+# BEAM_BAR_D = 19
+# STIRRUP_D = 13
 BEAM_BARS = [259,351,453,554,644,744,842]
 # ------------------------------
 # 中心軸偏差
