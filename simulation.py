@@ -54,7 +54,7 @@ BAR_DATA = {
     "D41": {"diameter": 41, "max_diameter": 47},
 }
 
-AR_DATA_M = {
+BAR_DATA_M = {
     "D10": {"diameter": 10, "max_diameter": 11},
     "D13": {"diameter": 13, "max_diameter": 15},
     "D16": {"diameter": 16, "max_diameter": 19},
