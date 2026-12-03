@@ -1,61 +1,20 @@
 import streamlit as st
 import streamlit.components.v1 as components
 
+from rebar_simulation import Inputs, run_simulation
 
 # ==========================================================
 # ページ設定
 # ==========================================================
-
 st.set_page_config(
     page_title="配筋シミュレーション",
     page_icon="🌸",
-    layout="centered"
+    layout="wide",
 )
-
 st.title("配筋シミュレーション")
 
-
-
-st.subheader("部材幅")
-
-COLUMN_WIDTH = st.number_input(
-    "柱幅 (mm)",
-    min_value=300,
-    max_value=2000,
-    value=1200,
-    step=50
-)
-
-COLUMN_HEIGHT = COLUMN_WIDTH
-
-BEAM_WIDTH = st.number_input(
-    "梁幅 (mm)",
-    min_value=200,
-    max_value=2000,
-    value=750,
-    step=50
-)
-
-
-# ==========================================================
-# 鉄筋種類
-# ==========================================================
-#鉄筋データ
+# VBAの「数値入力」で使用している鉄筋径・外径
 BAR_DATA = {
-    "D10": {"diameter": 10, "max_diameter": 11},
-    "D13": {"diameter": 13, "max_diameter": 14},
-    "D16": {"diameter": 16, "max_diameter": 18},
-    "D19": {"diameter": 19, "max_diameter": 22},
-    "D22": {"diameter": 22, "max_diameter": 26},
-    "D25": {"diameter": 25, "max_diameter": 29},
-    "D29": {"diameter": 29, "max_diameter": 33},
-    "D32": {"diameter": 32, "max_diameter": 37},
-    "D35": {"diameter": 35, "max_diameter": 40},
-    "D38": {"diameter": 38, "max_diameter": 43},
-    "D41": {"diameter": 41, "max_diameter": 47},
-}
-#主筋鉄筋データ
-BAR_DATA_M = {
     "D10": {"diameter": 10, "max_diameter": 11},
     "D13": {"diameter": 13, "max_diameter": 15},
     "D16": {"diameter": 16, "max_diameter": 19},
@@ -68,577 +27,214 @@ BAR_DATA_M = {
     "D38": {"diameter": 38, "max_diameter": 43},
     "D41": {"diameter": 41, "max_diameter": 47},
 }
+TIE_DATA = {
+    "D10": {"diameter": 10, "max_diameter": 11},
+    "D13": {"diameter": 13, "max_diameter": 14},
+    "D16": {"diameter": 16, "max_diameter": 18},
+    "D19": {"diameter": 19, "max_diameter": 22},
+    "D22": {"diameter": 22, "max_diameter": 26},
+    "D25": {"diameter": 25, "max_diameter": 29},
+    "D29": {"diameter": 29, "max_diameter": 33},
+    "D32": {"diameter": 32, "max_diameter": 37},
+    "D35": {"diameter": 35, "max_diameter": 40},
+    "D38": {"diameter": 38, "max_diameter": 43},
+    "D41": {"diameter": 41, "max_diameter": 47},
+}
+
+# ==========================================================
+# 入力
+# ==========================================================
+with st.expander("配筋条件", expanded=True):
+    c1, c2, c3 = st.columns(3)
+    with c1:
+        st.subheader("部材幅")
+        column_width = st.number_input("柱幅 (mm)", 300, 2000, 1200, 50)
+        beam_width = st.number_input("梁幅 (mm)", 200, 2000, 750, 50)
+        cover = st.number_input("かぶり厚さ (mm)", 0, 150, 40, 5)
+        center_offset = st.number_input("中心軸偏差 Ebc (mm)", -500, 500, 50, 5)
+    with c2:
+        st.subheader("柱筋・帯筋")
+        column_bar_name = st.selectbox("柱主筋", list(BAR_DATA), index=9)
+        column_tie_name = st.selectbox("帯筋", list(TIE_DATA), index=1)
+        column_count = st.number_input("柱筋本数", 2, 30, 8, 1)
+    with c3:
+        st.subheader("梁筋・あばら筋")
+        beam_bar_name = st.selectbox("梁主筋", list(BAR_DATA), index=3)
+        beam_tie_name = st.selectbox("あばら筋", list(TIE_DATA), index=1)
+        beam_count = st.number_input("梁筋本数", 2, 30, 7, 1)
+
+column_bar_d = BAR_DATA[column_bar_name]["diameter"]
+column_bar_max_d = BAR_DATA[column_bar_name]["max_diameter"]
+beam_bar_d = BAR_DATA[beam_bar_name]["diameter"]
+beam_bar_max_d = BAR_DATA[beam_bar_name]["max_diameter"]
+tie_bar_d = TIE_DATA[column_tie_name]["diameter"]
+tie_bar_max_d = TIE_DATA[column_tie_name]["max_diameter"]
+stirrup_d = TIE_DATA[beam_tie_name]["diameter"]
+stirrup_max_d = TIE_DATA[beam_tie_name]["max_diameter"]
+
+# ==========================================================
+# 計算
+# ==========================================================
+try:
+    sim = run_simulation(Inputs(
+        column_bar=column_bar_d,
+        column_tie=tie_bar_d,
+        beam_bar=beam_bar_d,
+        beam_tie=stirrup_d,
+        cover=float(cover),
+        column_width=float(column_width),
+        column_count=int(column_count),
+        beam_width=float(beam_width),
+        beam_count=int(beam_count),
+        center_offset=float(center_offset),
+    ))
+except Exception as exc:
+    st.error(f"計算できませんでした：{exc}")
+    st.stop()
+
+# ==========================================================
+# SVG作成
+# ==========================================================
+def draw_dimension(x1, x2, y, value, color="#e53935"):
+    arrow = 7
+    mid = (x1 + x2) / 2
+    return f'''<g>
+      <line x1="{x1}" y1="{y}" x2="{x2}" y2="{y}" stroke="{color}" stroke-width="2"/>
+      <path d="M {x1} {y} l {arrow} {-arrow/2} v {arrow} z" fill="{color}"/>
+      <path d="M {x2} {y} l {-arrow} {-arrow/2} v {arrow} z" fill="{color}"/>
+      <text x="{mid}" y="{y-10}" text-anchor="middle" font-size="22" fill="#111">{value:.0f}</text>
+    </g>'''
 
 
+def make_svg(result):
+    c = float(column_width)
+    b = min(float(beam_width), c)
+    h = c
+    ebc = sim["derived"]["Ebc"]
+    beam_left = (c - b) / 2 + ebc
+    beam_right = beam_left + b
+    top_len = 250
+    bottom_len = 250
+    top_y, bottom_y = -top_len, h + bottom_len
+    cx = result["column_coordinates"]
+    bx = result["beam_coordinates"]
 
-st.subheader("鉄筋")
+    # 表示範囲を部材寸法に合わせて確保
+    view_x = min(-220, beam_left - 160)
+    view_w = max(c + 440, beam_right - view_x + 180)
+    view_y = -500
+    view_h = h + 1050
 
-# ----------------------------------------------------------
-# 柱筋
-# ----------------------------------------------------------
+    s = [f'''<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"
+      viewBox="{view_x} {view_y} {view_w} {view_h}" preserveAspectRatio="xMidYMid meet">
+      <rect x="{beam_left}" y="{top_y}" width="{b}" height="{top_len}" fill="#eee" stroke="#222" stroke-width="3"/>
+      <rect x="0" y="0" width="{c}" height="{h}" fill="#eee" stroke="#222" stroke-width="3"/>
+      <rect x="{beam_left}" y="{h}" width="{b}" height="{bottom_len}" fill="#eee" stroke="#222" stroke-width="3"/>''']
 
-column_bar_name = st.selectbox(
-    "柱筋",
-    list(BAR_DATA_M.keys()),
-    index=list(BAR_DATA_M.keys()).index("D38")
+    # 帯筋（柱断面内）
+    tie_inset = max(35, cover + tie_bar_max_d / 2)
+    tie_x = tie_inset
+    tie_y = tie_inset
+    tie_w = max(1, c - 2 * tie_inset)
+    tie_h = max(1, h - 2 * tie_inset)
+    s.append(f'<rect x="{tie_x}" y="{tie_y}" width="{tie_w}" height="{tie_h}" rx="{tie_bar_d*2}" ry="{tie_bar_d*2}" fill="none" stroke="#333" stroke-width="{tie_bar_d}"/>')
+
+    # 梁主筋は上梁から柱内を通り下梁まで連続
+    for x in bx:
+        s.append(f'<rect x="{x-beam_bar_d/2}" y="{top_y}" width="{beam_bar_d}" height="{bottom_y-top_y}" fill="#222"/>')
+
+    # 柱主筋：上端・下端
+    y_top = cover + column_bar_max_d / 2
+    y_bottom = h - y_top
+    for x in cx:
+        for y in (y_top, y_bottom):
+            s.append(f'<circle cx="{x}" cy="{y}" r="{column_bar_max_d/2}" fill="#777" stroke="#111" stroke-width="1.5"/>')
+
+    # 上側の柱筋寸法
+    dim_y = -300
+    pts = [0] + cx + [c]
+    for x in pts[1:-1]:
+        s.append(f'<line x1="{x}" y1="{y_top}" x2="{x}" y2="{dim_y+10}" stroke="#e53935" stroke-width="1.5"/>')
+    for x1, x2 in zip(pts[:-1], pts[1:]):
+        s.append(draw_dimension(x1, x2, dim_y, x2-x1))
+    s.append(f'<line x1="0" y1="0" x2="0" y2="-390" stroke="#e53935" stroke-width="1.5"/>')
+    s.append(f'<line x1="{c}" y1="0" x2="{c}" y2="-390" stroke="#e53935" stroke-width="1.5"/>')
+    s.append(draw_dimension(0, c, -410, c))
+
+    # 下側の梁筋寸法
+    beam_dim_y = bottom_y + 65
+    bpts = [beam_left] + bx + [beam_right]
+    for x in bpts:
+        s.append(f'<line x1="{x}" y1="{bottom_y}" x2="{x}" y2="{beam_dim_y+10}" stroke="#e53935" stroke-width="1.5"/>')
+    for x1, x2 in zip(bpts[:-1], bpts[1:]):
+        s.append(draw_dimension(x1, x2, beam_dim_y, x2-x1))
+
+    total_y = bottom_y + 175
+    for x in (0, beam_left, beam_right, c):
+        s.append(f'<line x1="{x}" y1="{h}" x2="{x}" y2="{total_y+10}" stroke="#e53935" stroke-width="1.5"/>')
+    for x1, x2 in ((0, beam_left), (beam_left, beam_right), (beam_right, c)):
+        s.append(draw_dimension(x1, x2, total_y, x2-x1))
+    s.append('</svg>')
+    return ''.join(s)
+
+# ==========================================================
+# 結果一覧
+# ==========================================================
+st.subheader("TP1～TP10 計算結果")
+st.caption("〇：柱筋・梁筋の最小あき条件を満たす／×：満たさない")
+rows = []
+for r in sim["results"]:
+    rows.append({
+        "ルール": f"TP{r['TP']}",
+        "判定": r["judgement"],
+        "柱側余裕 (mm)": round(r["column_margin"], 2),
+        "梁側余裕 (mm)": round(r["beam_margin"], 2),
+        "ST": round(r["ST"], 6),
+    })
+# pandasを必要とするst.dataframe()は使わず、HTMLテーブルで表示する
+headers = ["ルール", "判定", "柱側余裕 (mm)", "梁側余裕 (mm)", "ST"]
+header_html = "".join(
+    f"<th style='padding:8px 12px; border-bottom:1px solid #bbb; text-align:center;'>{h}</th>"
+    for h in headers
+)
+body_html = "".join(
+    "<tr>" + "".join(
+        f"<td style='padding:8px 12px; border-bottom:1px solid #ddd; text-align:center;'>{row[key]}</td>"
+        for key in ("ルール", "判定", "柱側余裕 (mm)", "梁側余裕 (mm)", "ST")
+    ) + "</tr>"
+    for row in rows
+)
+st.markdown(
+    f"<div style='overflow-x:auto;'><table style='width:100%; border-collapse:collapse;'>"
+    f"<thead><tr>{header_html}</tr></thead><tbody>{body_html}</tbody></table></div>",
+    unsafe_allow_html=True,
 )
 
-COLUMN_BAR_D = BAR_DATA_M[column_bar_name]["diameter"]
-COLUMN_BAR_MAX_D = BAR_DATA_M[column_bar_name]["max_diameter"]
-
-
-# ----------------------------------------------------------
-# 梁筋
-# ----------------------------------------------------------
-
-beam_bar_name = st.selectbox(
-    "梁筋",
-    list(BAR_DATA_M.keys()),
-    index=list(BAR_DATA_M.keys()).index("D19")
-)
-
-BEAM_BAR_D = BAR_DATA_M[beam_bar_name]["diameter"]
-BEAM_BAR_MAX_D = BAR_DATA_M[beam_bar_name]["max_diameter"]
-
-
-# ----------------------------------------------------------
-# 帯筋
-# ----------------------------------------------------------
-
-tie_bar_name = st.selectbox(
-    "帯筋",
-    list(BAR_DATA.keys()),
-    index=list(BAR_DATA.keys()).index("D13")
-)
-
-TIE_BAR_D = BAR_DATA[tie_bar_name]["diameter"]
-TIE_BAR_MAX_D = BAR_DATA[tie_bar_name]["max_diameter"]
-
-
-# ----------------------------------------------------------
-# あばら筋
-# ----------------------------------------------------------
-
-stirrup_name = st.selectbox(
-    "あばら筋",
-    list(BAR_DATA.keys()),
-    index=list(BAR_DATA.keys()).index("D13")
-)
-
-STIRRUP_D = BAR_DATA[stirrup_name]["diameter"]
-STIRRUP_MAX_D = BAR_DATA[stirrup_name]["max_diameter"]
-
-
-
-
-
-
-
-
-
-
-
-
+# 計算条件の確認
+with st.expander("計算に使用した値"):
+    st.json(sim["derived"])
 
 # ==========================================================
-# 配筋条件
-# ------------------------------
-# 柱
-# ------------------------------
-# COLUMN_WIDTH = 1200
-# COLUMN_HEIGHT = 1200
-# COLUMN_BAR_D = 38
-# TIE_BAR_D = 13
-COLUMN_BARS = [85,226,384,522,677,874,995,1115]
-# ------------------------------
-# 梁
-# ------------------------------
-# BEAM_WIDTH = 750
-# BEAM_BAR_D = 19
-# STIRRUP_D = 13
-BEAM_BARS = [259,351,453,554,644,744,842]
-# ------------------------------
-# 中心軸偏差
-# ------------------------------
-e = 50
+# TP別断面図
 # ==========================================================
-
-# 梁上下端長さ
-BEAM_LENGTH_TOP = 250
-BEAM_LENGTH_BOTTOM = 250
-
-# ==========================================================
-# 座標文字設定
-# ==========================================================
-# 柱の上下方向座標
-COLUMN_TOP = 0
-COLUMN_BOTTOM = COLUMN_HEIGHT
-# 梁の左右方向座標
-BEAM_LEFT = (COLUMN_WIDTH - BEAM_WIDTH) / 2 - e
-BEAM_RIGHT = BEAM_LEFT + BEAM_WIDTH
-# 梁の上下方向座標
-TOP_BEAM_TOP = -BEAM_LENGTH_TOP
-TOP_BEAM_BOTTOM = 0
-BOTTOM_BEAM_TOP = COLUMN_HEIGHT
-BOTTOM_BEAM_BOTTOM = COLUMN_HEIGHT + BEAM_LENGTH_BOTTOM
-
-#柱筋ｙ座標
-COLUMN_BAR_Y_TOP = 85
-COLUMN_BAR_Y_BOTTOM = COLUMN_HEIGHT - 85
-
-
-# ==========================================================
-# SVG
-# ==========================================================
-svg = f"""
-<svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="100%"
-    height="100%"
-    viewBox="-300 -775 1875 2750"
-    preserveAspectRatio="xMidYMid meet"
-    style="max-width:100%; max-height:100%;"
->
-
-<!-- ======================================================
-     コンクリート外形
-     ====================================================== -->
-
-<path
-    d="
-        M {BEAM_LEFT} {TOP_BEAM_TOP}
-        H {BEAM_RIGHT}
-        V 0
-        H {COLUMN_WIDTH}
-        V {COLUMN_HEIGHT}
-        H {BEAM_RIGHT}
-        V {BOTTOM_BEAM_BOTTOM}
-        H {BEAM_LEFT}
-        V {COLUMN_HEIGHT}
-        H 0
-        V 0
-        H {BEAM_LEFT}
-        Z
-    "
-    fill="#eeeeee"
-    stroke="black"
-    stroke-width="4"
-/>
-"""
-# 梁と柱の境界線をグレーで消す
-svg += f"""
-<line
-    x1="{BEAM_LEFT+2}"
-    y1="{TOP_BEAM_TOP}"
-    x2="{BEAM_RIGHT-2}"
-    y2="{TOP_BEAM_TOP}"
-    stroke="#eeeeee"
-    stroke-width="8"
-/>
-<line
-    x1="{BEAM_LEFT+2}"
-    y1="{BOTTOM_BEAM_BOTTOM}"
-    x2="{BEAM_RIGHT-2}"
-    y2="{BOTTOM_BEAM_BOTTOM}"
-    stroke="#eeeeee"
-    stroke-width="8"
-/>
-"""
-
-
-# ==========================================================
-# 帯筋
-# ==========================================================
-#
-# 正方形の柱の中に配置
-#
-# ==========================================================
-
-TIE_LEFT = 85 - TIE_BAR_D * 1.5 - TIE_BAR_D * 0.5
-TIE_RIGHT = COLUMN_WIDTH - (85 - TIE_BAR_D * 1.5 - TIE_BAR_D * 0.5)
-
-TIE_TOP = 85 - TIE_BAR_D * 0.5 - COLUMN_BAR_D*0.5
-TIE_BOTTOM = COLUMN_HEIGHT - (85 - TIE_BAR_D * 0.5 - COLUMN_BAR_D*0.5)
-
-# 帯筋の角の曲げ半径
-TIE_RADIUS = TIE_BAR_D * 1.5 + TIE_BAR_D*0.5
-
-svg += f"""
-<rect
-    x="{TIE_LEFT}"
-    y="{TIE_TOP}"
-    width="{TIE_RIGHT - TIE_LEFT}"
-    height="{TIE_BOTTOM - TIE_TOP}"
-    fill="none"
-    stroke="#333333"
-    stroke-width="{TIE_BAR_D}"
-    rx="{TIE_RADIUS}"
-    ry="{TIE_RADIUS}"
-/>
-"""
-
-
-
-
-# ==========================================================
-# 梁筋
-# ==========================================================
-#
-# ★重要
-#
-# 梁筋は
-#
-# 上梁
-#   ↓
-# 柱の中
-#   ↓
-# 下梁
-#
-# まで連続して描く
-#
-# ==========================================================
-
-for x in BEAM_BARS:
-
-    svg += f"""
-    <rect
-        x="{x - BEAM_BAR_D / 2}"
-        y="{TOP_BEAM_TOP}"
-        width="{BEAM_BAR_D}"
-        height="{BOTTOM_BEAM_BOTTOM - TOP_BEAM_TOP}"
-        fill="#222222"
-    />
-    """
-
-
-# ==========================================================
-# 柱筋
-# ==========================================================
-#
-# ExcelのX座標をそのまま使用
-#
-# 上側：Y=85
-# 下側：Y=1115
-#
-# ==========================================================
-
-COLUMN_BAR_RADIUS = COLUMN_BAR_D / 2
-
-
-for x in COLUMN_BARS:
-
-    # 上側
-
-    svg += f"""
-    <circle
-        cx="{x}"
-        cy="{COLUMN_BAR_Y_TOP}"
-        r="{COLUMN_BAR_RADIUS}"
-        fill="#666666"
-        stroke="black"
-        stroke-width="1"
-    />
-    """
-
-
-    # 下側
-
-    svg += f"""
-    <circle
-        cx="{x}"
-        cy="{COLUMN_BAR_Y_BOTTOM}"
-        r="{COLUMN_BAR_RADIUS}"
-        fill="#666666"
-        stroke="black"
-        stroke-width="1"
-    />
-    """
-
-
-
-
-# ==========================================================
-# 寸法線
-# ==========================================================
-
-DIM_COLOR = "#ff0000"
-DIM_STROKE = 2
-DIM_FONT_SIZE = 24
-ARROW_SIZE = 8
-
-
-# ----------------------------------------------------------
-# 寸法線を描く関数
-# ----------------------------------------------------------
-
-def draw_dimension(x1, x2, y, value):
-
-    svg = f"""
-    <!-- 寸法線 -->
-    <line
-        x1="{x1}"
-        y1="{y}"
-        x2="{x2}"
-        y2="{y}"
-        stroke="{DIM_COLOR}"
-        stroke-width="{DIM_STROKE}"
-    />
-
-    <!-- 左矢印 -->
-    <path
-        d="M {x1} {y}
-           L {x1 + ARROW_SIZE} {y - ARROW_SIZE / 2}
-           L {x1 + ARROW_SIZE} {y + ARROW_SIZE / 2}
-           Z"
-        fill="{DIM_COLOR}"
-    />
-
-    <!-- 右矢印 -->
-    <path
-        d="M {x2} {y}
-           L {x2 - ARROW_SIZE} {y - ARROW_SIZE / 2}
-           L {x2 - ARROW_SIZE} {y + ARROW_SIZE / 2}
-           Z"
-        fill="{DIM_COLOR}"
-    />
-
-    <!-- 寸法値 -->
-    <text
-        x="{(x1 + x2) / 2}"
-        y="{y - 12}"
-        text-anchor="middle"
-        font-size="{DIM_FONT_SIZE}"
-        fill="black"
-    >
-        {value:.0f}
-    </text>
-    """
-
-    return svg
-
-
-# ==========================================================
-# 上側：柱筋の寸法
-# ==========================================================
-
-COLUMN_DIM_Y = -330
-
-# 柱端 + 柱筋位置 + 柱端
-COLUMN_DIM_POINTS = [0] + COLUMN_BARS + [COLUMN_WIDTH]
-
-# 寸法補助線
-for x in COLUMN_DIM_POINTS[1:-1]:
-
-    svg += f"""
-    <line
-        x1="{x}"
-        y1="{COLUMN_BAR_Y_TOP}"
-        x2="{x}"
-        y2="{COLUMN_DIM_Y - 10}"
-        stroke="{DIM_COLOR}"
-        stroke-width="{DIM_STROKE}"
-    />
-    """
-
-# 各区間の寸法
-for i in range(len(COLUMN_DIM_POINTS) - 1):
-
-    x1 = COLUMN_DIM_POINTS[i]
-    x2 = COLUMN_DIM_POINTS[i + 1]
-
-    value = x2 - x1
-
-    svg += draw_dimension(
-        x1,
-        x2,
-        COLUMN_DIM_Y,
-        value
-    )
-
-
-# ----------------------------------------------------------
-# 柱全幅 1200
-# ----------------------------------------------------------
-
-COLUMN_TOTAL_DIM_Y = -420
-
-# 左端：縦の補助線を1本にする
-svg += f"""
-<line
-    x1="0"
-    y1="0"
-    x2="0"
-    y2="{COLUMN_TOTAL_DIM_Y -10}"
-    stroke="{DIM_COLOR}"
-    stroke-width="{DIM_STROKE}"
-/>
-"""
-
-# 右端：縦の補助線を1本にする
-svg += f"""
-<line
-    x1="{COLUMN_WIDTH}"
-    y1="0"
-    x2="{COLUMN_WIDTH}"
-    y2="{COLUMN_TOTAL_DIM_Y - 10}"
-    stroke="{DIM_COLOR}"
-    stroke-width="{DIM_STROKE}"
-/>
-"""
-
-svg += draw_dimension(
-    0,
-    COLUMN_WIDTH,
-    COLUMN_TOTAL_DIM_Y,
-    COLUMN_WIDTH
-)
-
-
-# ==========================================================
-# 下側：梁筋の寸法
-# ==========================================================
-
-BEAM_DIM_Y = BOTTOM_BEAM_BOTTOM + 60
-
-# 梁端 + 梁筋位置 + 梁端
-BEAM_DIM_POINTS = [BEAM_LEFT] + BEAM_BARS + [BEAM_RIGHT]
-
-# 寸法補助線
-for x in BEAM_DIM_POINTS:
-
-    svg += f"""
-    <line
-        x1="{x}"
-        y1="{BOTTOM_BEAM_BOTTOM}"
-        x2="{x}"
-        y2="{BEAM_DIM_Y + 10}"
-        stroke="{DIM_COLOR}"
-        stroke-width="{DIM_STROKE}"
-    />
-    """
-
-# 各区間の寸法
-for i in range(len(BEAM_DIM_POINTS) - 1):
-
-    x1 = BEAM_DIM_POINTS[i]
-    x2 = BEAM_DIM_POINTS[i + 1]
-
-    value = x2 - x1
-
-    svg += draw_dimension(
-        x1,
-        x2,
-        BEAM_DIM_Y,
-        value
-    )
-
-
-# ==========================================================
-# 下側：柱端～梁端～梁端～柱端
-#       225 | 750 | 225 のような寸法線
-# ==========================================================
-
-BEAM_TOTAL_DIM_Y = BOTTOM_BEAM_BOTTOM + 180
-
-# 柱左端
-svg += f"""
-<line
-    x1="0"
-    y1="{COLUMN_HEIGHT}"
-    x2="0"
-    y2="{BEAM_TOTAL_DIM_Y + 10}"
-    stroke="{DIM_COLOR}"
-    stroke-width="{DIM_STROKE}"
-/>
-"""
-
-# 梁左端
-svg += f"""
-<line
-    x1="{BEAM_LEFT}"
-    y1="{BOTTOM_BEAM_BOTTOM}"
-    x2="{BEAM_LEFT}"
-    y2="{BEAM_TOTAL_DIM_Y + 10}"
-    stroke="{DIM_COLOR}"
-    stroke-width="{DIM_STROKE}"
-/>
-"""
-
-# 梁右端
-svg += f"""
-<line
-    x1="{BEAM_RIGHT}"
-    y1="{BOTTOM_BEAM_BOTTOM}"
-    x2="{BEAM_RIGHT}"
-    y2="{BEAM_TOTAL_DIM_Y + 10}"
-    stroke="{DIM_COLOR}"
-    stroke-width="{DIM_STROKE}"
-/>
-"""
-
-# 柱右端
-svg += f"""
-<line
-    x1="{COLUMN_WIDTH}"
-    y1="{COLUMN_HEIGHT}"
-    x2="{COLUMN_WIDTH}"
-    y2="{BEAM_TOTAL_DIM_Y + 10}"
-    stroke="{DIM_COLOR}"
-    stroke-width="{DIM_STROKE}"
-/>
-"""
-
-# 左側：柱端 → 梁端
-svg += draw_dimension(
-    0,
-    BEAM_LEFT,
-    BEAM_TOTAL_DIM_Y,
-    BEAM_LEFT
-)
-
-# 中央：梁幅
-svg += draw_dimension(
-    BEAM_LEFT,
-    BEAM_RIGHT,
-    BEAM_TOTAL_DIM_Y,
-    BEAM_WIDTH
-)
-
-# 右側：梁端 → 柱端
-svg += draw_dimension(
-    BEAM_RIGHT,
-    COLUMN_WIDTH,
-    BEAM_TOTAL_DIM_Y,
-    COLUMN_WIDTH - BEAM_RIGHT
-)
-
-
-# ==========================================================
-# SVG終了
-# ==========================================================
-
-svg += """
-</svg>
-"""
-
-
-# ==========================================================
-# Streamlitに表示
-# ==========================================================
-
-components.html(
-    f"""
-    <div style="
-        width: 100%;
-        height: 100vh;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        overflow: hidden;
-    ">
-        {svg}
-    </div>
-    """,
-    height=800,
-    scrolling=False
-)
+tabs = st.tabs([f"TP{i}" for i in range(1, 11)])
+for tab, result in zip(tabs, sim["results"]):
+    with tab:
+        m1, m2, m3, m4 = st.columns(4)
+        m1.metric("判定", result["judgement"])
+        m2.metric("柱側余裕", f"{result['column_margin']:.2f} mm")
+        m3.metric("梁側余裕", f"{result['beam_margin']:.2f} mm")
+        m4.metric("ST", f"{result['ST']:.6f}")
+        svg = make_svg(result)
+        components.html(
+            f'<div style="width:100%;height:760px;display:flex;justify-content:center;align-items:center;overflow:hidden">{svg}</div>',
+            height=780,
+            scrolling=False,
+        )
+        with st.expander("鉄筋座標"):
+            st.write("柱筋 X座標 (mm)")
+            st.write([round(x, 3) for x in result["column_coordinates"]])
+            st.write("梁筋 X座標 (mm)")
+            st.write([round(x, 3) for x in result["beam_coordinates"]])
+
+st.divider()
