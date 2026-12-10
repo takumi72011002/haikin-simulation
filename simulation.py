@@ -130,13 +130,15 @@ def make_svg(result):
         <rect x="{beam_left}" y="{top_y}" width="{b}" height="{top_len}" fill="#eee" stroke="#222" stroke-width="3"/>
         <rect x="0" y="0" width="{c}" height="{h}" fill="#eee" stroke="#222" stroke-width="3"/>
          <rect x="{beam_left}" y="{h}" width="{b}" height="{bottom_len}" fill="#eee" stroke="#222" stroke-width="3"/>''']
-        # 柱と梁の境界線を灰色の点線にする
+         # 柱と梁の境界線を灰色の点線にする
     s.append(
-        f'<path d="M 0 0 H {c} M 0 {h} H {c}" '
+        f'<path d="M {beam_left} 0 H {beam_right} '
+        f'M {beam_left} {h} H {beam_right}" '
         f'fill="none" stroke="#eee" stroke-width="5"/>'
     )
     s.append(
-        f'<path d="M 0 0 H {c} M 0 {h} H {c}" '
+        f'<path d="M {beam_left} 0 H {beam_right} '
+        f'M {beam_left} {h} H {beam_right}" '
         f'fill="none" stroke="#888" stroke-width="2" '
         f'stroke-dasharray="8 6"/>'
     )
