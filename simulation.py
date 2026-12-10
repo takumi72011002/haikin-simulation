@@ -131,13 +131,42 @@ def make_svg(result):
       <rect x="0" y="0" width="{c}" height="{h}" fill="#eee" stroke="#222" stroke-width="3"/>
       <rect x="{beam_left}" y="{h}" width="{b}" height="{bottom_len}" fill="#eee" stroke="#222" stroke-width="3"/>''']
 
-    # 帯筋（柱断面内）
-    tie_inset = max(35, cover + tie_bar_max_d / 2)
-    tie_x = tie_inset
-    tie_y = tie_inset
-    tie_w = max(1, c - 2 * tie_inset)
-    tie_h = max(1, h - 2 * tie_inset)
-    s.append(f'<rect x="{tie_x}" y="{tie_y}" width="{tie_w}" height="{tie_h}" rx="{tie_bar_d*2}" ry="{tie_bar_d*2}" fill="none" stroke="#333" stroke-width="{tie_bar_d}"/>')
+       # 帯筋（柱断面内）：四隅を円弧で曲げ、柱コーナー筋に接触させる
+
+    # 帯筋の折り曲げ半径
+    tie_inner_r = 1.5 * tie_bar_d
+    tie_r = tie_inner_r + tie_bar_d / 2  # 中心線半径
+
+    # 柱コーナー筋との接触条件
+    corner_offset = (
+        tie_inner_r + column_bar_max_d / 2
+    ) / (2 ** 0.5)
+
+    # 柱コーナー筋の中心座標
+    y_top_bar = cover + column_bar_max_d / 2
+    y_bottom_bar = h - y_top_bar
+
+    # 帯筋の中心線位置
+    tie_x = cx[0] + corner_offset - tie_r
+    tie_right = cx[-1] - corner_offset + tie_r
+    tie_y = y_top_bar + corner_offset - tie_r
+    tie_bottom = y_bottom_bar - corner_offset + tie_r
+
+    # 四隅を円弧で接続
+    s.append(
+        f'<path d="'
+        f'M {tie_x + tie_r} {tie_y} '
+        f'L {tie_right - tie_r} {tie_y} '
+        f'A {tie_r} {tie_r} 0 0 1 {tie_right} {tie_y + tie_r} '
+        f'L {tie_right} {tie_bottom - tie_r} '
+        f'A {tie_r} {tie_r} 0 0 1 {tie_right - tie_r} {tie_bottom} '
+        f'L {tie_x + tie_r} {tie_bottom} '
+        f'A {tie_r} {tie_r} 0 0 1 {tie_x} {tie_bottom - tie_r} '
+        f'L {tie_x} {tie_y + tie_r} '
+        f'A {tie_r} {tie_r} 0 0 1 {tie_x + tie_r} {tie_y} '
+        f'Z" fill="none" stroke="#333" '
+        f'stroke-width="{tie_bar_d}"/>'
+    )
 
     # 梁主筋は上梁から柱内を通り下梁まで連続
     for x in bx:
@@ -170,7 +199,7 @@ def make_svg(result):
                 f'r="{column_bar_max_d/2}" '
                 f'fill="#777" stroke="#111" stroke-width="1.5"/>'
             )
-            
+
     # 上側の柱筋寸法
     dim_y = -300
     pts = [0] + cx + [c]
