@@ -131,6 +131,20 @@ def make_svg(result):
       <rect x="0" y="0" width="{c}" height="{h}" fill="#eee" stroke="#222" stroke-width="3"/>
       <rect x="{beam_left}" y="{h}" width="{b}" height="{bottom_len}" fill="#eee" stroke="#222" stroke-width="3"/>''']
 
+    # 上下の梁の外側の横線をコンクリート色で隠す
+    s.append(
+        f'<line x1="{beam_left}" y1="{top_y}" '
+        f'x2="{beam_right}" y2="{top_y}" '
+        f'stroke="#eee" stroke-width="5"/>'
+    )
+    s.append(
+        f'<line x1="{beam_left}" y1="{bottom_y}" '
+        f'x2="{beam_right}" y2="{bottom_y}" '
+        f'stroke="#eee" stroke-width="5"/>'
+    )
+
+
+
        # 帯筋（柱断面内）：四隅を円弧で曲げ、柱コーナー筋に接触させる
 
         # 帯筋（柱断面内）
