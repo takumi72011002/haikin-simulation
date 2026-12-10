@@ -149,10 +149,11 @@ y_top = cover + column_bar_max_d / 2
 y_bottom = h - y_top
 
 # 柱コーナー筋の内側への移動量
+# 柱コーナー筋の内側への移動量
 corner_shift = (
-    1.5 * d1
-    - (3 * d1 - D2) / (2 * (2 ** 0.5))
-    - D2 / 2
+    1.5 * tie_bar_d
+    - (3 * tie_bar_d - column_bar_max_d) / (2 * (2 ** 0.5))
+    - column_bar_max_d / 2
 )
 
 for i, x in enumerate(cx):
