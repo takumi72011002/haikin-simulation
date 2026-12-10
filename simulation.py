@@ -139,7 +139,7 @@ def make_svg(result):
 
     # 柱コーナー筋との接触条件
     corner_offset = (
-        tie_inner_r + column_bar_max_d / 2
+        tie_r + column_bar_max_d / 2
     ) / (2 ** 0.5)
 
     # 柱コーナー筋の中心座標
