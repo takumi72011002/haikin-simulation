@@ -144,11 +144,32 @@ def make_svg(result):
         s.append(f'<rect x="{x-beam_bar_d/2}" y="{top_y}" width="{beam_bar_d}" height="{bottom_y-top_y}" fill="#222"/>')
 
     # 柱主筋：上端・下端
-    y_top = cover + column_bar_max_d / 2
-    y_bottom = h - y_top
-    for x in cx:
-        for y in (y_top, y_bottom):
-            s.append(f'<circle cx="{x}" cy="{y}" r="{column_bar_max_d/2}" fill="#777" stroke="#111" stroke-width="1.5"/>')
+   # 柱主筋：上端・下端
+y_top = cover + column_bar_max_d / 2
+y_bottom = h - y_top
+
+# 柱コーナー筋の内側への移動量
+corner_shift = (
+    1.5 * d1
+    - (3 * d1 - D2) / (2 * (2 ** 0.5))
+    - D2 / 2
+)
+
+for i, x in enumerate(cx):
+    for y in (y_top, y_bottom):
+
+        # 左右端の柱筋（コーナー筋）のみ移動
+        if i == 0 or i == len(cx) - 1:
+            if y == y_top:
+                y += corner_shift
+            else:
+                y -= corner_shift
+
+        s.append(
+            f'<circle cx="{x}" cy="{y}" '
+            f'r="{column_bar_max_d/2}" '
+            f'fill="#777" stroke="#111" stroke-width="1.5"/>'
+        )
 
     # 上側の柱筋寸法
     dim_y = -300
