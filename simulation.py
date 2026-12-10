@@ -126,18 +126,15 @@ def make_svg(result):
     view_h = h + 1050
 
     s = [f'''<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"
-      viewBox="{view_x} {view_y} {view_w} {view_h}" preserveAspectRatio="xMidYMid meet">
-      <rect x="{beam_left}" y="{top_y}" width="{b}" height="{top_len}" fill="#eee" stroke="#222" stroke-width="3"/>
-      <rect x="0" y="0" width="{c}" height="{h}" fill="#eee" stroke="none"/>
-      <rect x="{beam_left}" y="{h}" width="{b}" height="{bottom_len}" fill="#eee" stroke="#222" stroke-width="3"/>''']
-
-    # 柱の左右の境界線（黒い実線）
+        viewBox="{view_x} {view_y} {view_w} {view_h}" preserveAspectRatio="xMidYMid meet">
+        <rect x="{beam_left}" y="{top_y}" width="{b}" height="{top_len}" fill="#eee" stroke="#222" stroke-width="3"/>
+        <rect x="0" y="0" width="{c}" height="{h}" fill="#eee" stroke="#222" stroke-width="3"/>
+         <rect x="{beam_left}" y="{h}" width="{b}" height="{bottom_len}" fill="#eee" stroke="#222" stroke-width="3"/>''']
+        # 柱と梁の境界線を灰色の点線にする
     s.append(
-        f'<path d="M 0 0 V {h} M {c} 0 V {h}" '
-        f'fill="none" stroke="#222" stroke-width="3"/>'
+        f'<path d="M 0 0 H {c} M 0 {h} H {c}" '
+        f'fill="none" stroke="#eee" stroke-width="5"/>'
     )
-
-    # 柱と梁の境界線（灰色の点線）
     s.append(
         f'<path d="M 0 0 H {c} M 0 {h} H {c}" '
         f'fill="none" stroke="#888" stroke-width="2" '
