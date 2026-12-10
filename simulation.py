@@ -133,24 +133,25 @@ def make_svg(result):
 
        # 帯筋（柱断面内）：四隅を円弧で曲げ、柱コーナー筋に接触させる
 
-    # 帯筋の折り曲げ半径
-    tie_inner_r = 1.5 * tie_bar_d
-    tie_r = tie_inner_r + tie_bar_d / 2  # 中心線半径
+        # 帯筋（柱断面内）
 
-    # 柱コーナー筋との接触条件
-    corner_offset = (
-        tie_r + column_bar_max_d / 2
-    ) / (2 ** 0.5)
+    # 帯筋の折り曲げ半径（変更なし）
+    tie_inner_r = 1.5 * tie_bar_d
+    tie_r = tie_inner_r + tie_bar_d / 2
+
+    # P2
+    P2 = sim["derived"]["P2"]
 
     # 柱コーナー筋の中心座標
     y_top_bar = cover + column_bar_max_d / 2
     y_bottom_bar = h - y_top_bar
 
-    # 帯筋の中心線位置
-    tie_x = cx[0] + corner_offset - tie_r
-    tie_right = cx[-1] - corner_offset + tie_r
-    tie_y = y_top_bar + corner_offset - tie_r
-    tie_bottom = y_bottom_bar - corner_offset + tie_r
+    # 帯筋の直線部分の座標
+    tie_x = cx[0] - P2 + tie_bar_max_d / 2
+    tie_right = cx[-1] + P2 - tie_bar_max_d / 2
+
+    tie_y = y_top_bar - P2 + tie_bar_max_d / 2
+    tie_bottom = y_bottom_bar + P2 - tie_bar_max_d / 2
 
     # 四隅を円弧で接続
     s.append(
