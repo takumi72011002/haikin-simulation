@@ -143,7 +143,7 @@ def make_svg(result):
     P2 = sim["derived"]["P2"]
 
     # 柱コーナー筋の中心座標
-    y_top_bar = cover + column_bar_max_d / 2
+    y_top_bar = sim["derived"]["P2"] + cover
     y_bottom_bar = h - y_top_bar
 
     # 帯筋の直線部分の座標
