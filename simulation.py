@@ -76,7 +76,7 @@ stirrup_max_d = TIE_DATA[beam_tie_name]["max_diameter"]
 # 折り曲げ半径の倍率判定
 # ==========================================================
 column_tie_bend_multiplier = (
-    2.0 if 1.5 * tie_bar_d > column_bar_max_d / 2 else 1.5
+    2.0 if 1.5 * tie_bar_d < column_bar_max_d / 2 else 1.5
 )
 beam_tie_bend_multiplier = 1.5
 
