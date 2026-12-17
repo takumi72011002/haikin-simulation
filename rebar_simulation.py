@@ -92,7 +92,7 @@ def numerical_input(inp: Inputs) -> Derived:
 
     # 帯筋のみ、柱主筋の最外径の半分と比較して倍率を決定
     column_tie_bend_multiplier = (
-        2.0 if 1.5 * inp.column_tie > Dc / 2 else 1.5
+        2.0 if 1.5 * inp.column_tie < Dc / 2 else 1.5
     )
 
     column_bend_radius = column_tie_bend_multiplier * inp.column_tie
