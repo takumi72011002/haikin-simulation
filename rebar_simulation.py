@@ -51,6 +51,8 @@ class Derived:
     Dst: float
     P2: float
     P2A: float
+    column_tie_bend_multiplier: float
+    beam_tie_bend_multiplier: float
     Ebc: float
     b: float
     c: float
@@ -88,8 +90,19 @@ def numerical_input(inp: Inputs) -> Derived:
     Ebc = max(Ebc, 0.5 * (b - c))
     Ebc = min(Ebc, 0.5 * (b + c))
 
-    P2 = 1.5 * inp.column_tie + Dh - (3 * inp.column_tie - Dc) / (2 * sqrt(2))
-    P2A = 1.5 * inp.beam_tie + Dst
+    # 折り曲げ半径（内法）の倍率を主筋最外径の半分と比較して決定
+    column_tie_bend_multiplier = (
+        2.0 if 1.5 * inp.column_tie > Dc / 2 else 1.5
+    )
+    beam_tie_bend_multiplier = (
+        2.0 if 1.5 * inp.beam_tie > Db / 2 else 1.5
+    )
+
+    column_bend_radius = column_tie_bend_multiplier * inp.column_tie
+    beam_bend_radius = beam_tie_bend_multiplier * inp.beam_tie
+
+    P2 = column_bend_radius + Dh - (2 * column_bend_radius - Dc) / (2 * sqrt(2))
+    P2A = beam_bend_radius + Dst
 
     if 1.5 * inp.column_bar + 0.5 * Dc + (P2 - 0.5 * Dc - Dh) > P2 + k:
         P2 = 1.5 * inp.column_bar + 0.5 * Dc + (P2 - 0.5 * Dc - Dh) - k
@@ -97,7 +110,11 @@ def numerical_input(inp: Inputs) -> Derived:
     if 1.5 * inp.beam_bar + 0.5 * Db > P2A + k:
         P2A = 1.5 * inp.beam_bar + 0.5 * Db - k
 
-    return Derived(Dc, P1, Dh, Db, P1A, Dst, P2, P2A, Ebc, b, c, k, n, m)
+    return Derived(
+        Dc, P1, Dh, Db, P1A, Dst, P2, P2A,
+        column_tie_bend_multiplier, beam_tie_bend_multiplier,
+        Ebc, b, c, k, n, m
+    )
 
 
 def _fit_center_offset(d: Derived) -> Derived:

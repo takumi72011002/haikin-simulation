@@ -73,6 +73,24 @@ stirrup_d = TIE_DATA[beam_tie_name]["diameter"]
 stirrup_max_d = TIE_DATA[beam_tie_name]["max_diameter"]
 
 # ==========================================================
+# 折り曲げ半径の倍率判定
+# ==========================================================
+column_tie_bend_multiplier = (
+    2.0 if 1.5 * tie_bar_d > column_bar_max_d / 2 else 1.5
+)
+beam_tie_bend_multiplier = (
+    2.0 if 1.5 * stirrup_d > beam_bar_max_d / 2 else 1.5
+)
+
+st.subheader("鉄筋の折り曲げ半径（内法）")
+st.write(
+    f"帯筋の折り曲げ半径：呼び名 × {column_tie_bend_multiplier:g}"
+)
+st.write(
+    f"あばら筋の折り曲げ半径：呼び名 × {beam_tie_bend_multiplier:g}"
+)
+
+# ==========================================================
 # 計算
 # ==========================================================
 try:
@@ -163,7 +181,7 @@ def make_svg(result):
         # 帯筋（柱断面内）
 
     # 帯筋の折り曲げ半径（変更なし）
-    tie_inner_r = 1.5 * tie_bar_d
+    tie_inner_r = sim["derived"]["column_tie_bend_multiplier"] * tie_bar_d
     tie_r = tie_inner_r + tie_bar_d / 2
 
     # P2
@@ -207,8 +225,11 @@ def make_svg(result):
 
     # コーナー筋以外の移動量
     corner_shift = (
-        1.5 * tie_bar_d
-        - (3 * tie_bar_d - column_bar_max_d) / (2 * (2 ** 0.5))
+        sim["derived"]["column_tie_bend_multiplier"] * tie_bar_d
+        - (
+            2 * sim["derived"]["column_tie_bend_multiplier"] * tie_bar_d
+            - column_bar_max_d
+        ) / (2 * (2 ** 0.5))
         - column_bar_max_d / 2
     )
 
