@@ -254,8 +254,8 @@ def make_svg(result):
         s.append(f'<line x1="{x}" y1="{y_top}" x2="{x}" y2="{dim_y-10}" stroke="#e53935" stroke-width="1.5"/>')
     for x1, x2 in zip(pts[:-1], pts[1:]):
         s.append(draw_dimension(x1, x2, dim_y, x2-x1))
-    s.append(f'<line x1="0" y1="0" x2="0" y2="-410" stroke="#e53935" stroke-width="1.5"/>')
-    s.append(f'<line x1="{c}" y1="0" x2="{c}" y2="-390" stroke="#e53935" stroke-width="1.5"/>')
+    s.append(f'<line x1="0" y1="0" x2="0" y2="-420" stroke="#e53935" stroke-width="1.5"/>')
+    s.append(f'<line x1="{c}" y1="0" x2="{c}" y2="-420" stroke="#e53935" stroke-width="1.5"/>')
     s.append(draw_dimension(0, c, -410, c))
 
     # 下側の梁筋寸法
