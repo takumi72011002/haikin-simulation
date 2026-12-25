@@ -81,12 +81,21 @@ column_tie_bend_multiplier = (
 beam_tie_bend_multiplier = 1.5
 
 st.subheader("鉄筋の折り曲げ半径（内法）")
+
+if column_tie_bend_multiplier == 2.0:
+    st.markdown(
+        f'<span style="color:red; font-weight:bold;">帯筋の折り曲げ半径：呼び名 × {column_tie_bend_multiplier:g}</span>',
+        unsafe_allow_html=True
+    )
+else:
+    st.write(
+        f"帯筋の折り曲げ半径：呼び名 × {column_tie_bend_multiplier:g}"
+    )
+
 st.write(
-    f"帯筋の折り曲げ半径：呼び名 × {column_tie_bend_multiplier:g}"
+    "あばら筋の折り曲げ半径：呼び名 × 1.5"
 )
-st.write(
-    f"あばら筋の折り曲げ半径：呼び名 × 1.5"
-)
+
 
 # ==========================================================
 # 計算
