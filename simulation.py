@@ -251,7 +251,7 @@ def make_svg(result):
     dim_y = -300
     pts = [0] + cx + [c]
     for x in pts[1:-1]:
-        s.append(f'<line x1="{x}" y1="{y_top}" x2="{x}" y2="{dim_y+10}" stroke="#e53935" stroke-width="1.5"/>')
+        s.append(f'<line x1="{x}" y1="{y_top}" x2="{x}" y2="{dim_y-40}" stroke="#e53935" stroke-width="1.5"/>')
     for x1, x2 in zip(pts[:-1], pts[1:]):
         s.append(draw_dimension(x1, x2, dim_y, x2-x1))
     s.append(f'<line x1="0" y1="0" x2="0" y2="-390" stroke="#e53935" stroke-width="1.5"/>')
